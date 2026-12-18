@@ -1,50 +1,63 @@
-# changelog-cli
+# 📝 Changelog CLI
 
-> Generate a grouped `CHANGELOG.md` from your git history in one command.
-
-Reads `git log`, parses each commit message against the [Conventional Commits](https://www.conventionalcommits.org/) spec, groups results by type and writes a formatted Markdown file. No config file needed. Works with any git repository.
+> A CLI tool that reads your git history and generates a grouped `CHANGELOG.md` from [Conventional Commits](https://www.conventionalcommits.org/) — built with **Node.js** and **TypeScript**, with the support of **Claude AI (Anthropic)**.
 
 ---
 
-## Why this exists
+## About
 
-Most changelog tools are coupled to a full release workflow (tagging, versioning, publishing). This one does one thing: read commits, parse them, write Markdown. The output is predictable, the source is auditable, and it ships as a single npm package with four dependencies.
+**Changelog CLI** was built as a focused exercise in CLI tooling with Node.js and TypeScript. Most changelog generators are coupled to full release workflows — versioning, tagging, publishing. This one does one thing: read commits, parse them, write Markdown.
+
+The goal was to understand `git log` output parsing, regex-based commit parsing, and how to ship a clean npm package with a programmatic API alongside the CLI.
 
 ---
 
-## Install
+## Tech Stack
+
+| Layer | Stack |
+|---|---|
+| Runtime | Node.js 20 · TypeScript |
+| CLI framework | Commander |
+| Git integration | `child_process.execSync` · `git log` |
+| Output | Markdown — emoji sections, clickable commit links |
+| Distribution | npm package · `bin` entry point |
+
+---
+
+## Features
+
+- 📋 Groups commits by type: Features, Bug Fixes, Performance, Refactoring, and more
+- 💥 Breaking changes always listed first (commits with `!`)
+- 🔗 Optional clickable commit links (GitHub, GitLab, Bitbucket)
+- 📅 Defaults to commits since the latest git tag
+- ➕ `--prepend` to append new entries to an existing `CHANGELOG.md`
+- 🖨️ `--stdout` to pipe output into CI pipelines
+- 🔇 `--no-emoji` for plain-text headers
+- 📦 Programmatic API for use in scripts and other tools
+
+---
+
+## Getting Started
 
 ```bash
+# Install globally
 npm install -g @gabrielaugustonc/changelog-cli
-```
 
-Or run without installing:
-
-```bash
+# Or run without installing
 npx @gabrielaugustonc/changelog-cli
 ```
-
----
-
-## Usage
 
 ```bash
 # Most common: generate from the latest tag to HEAD
 changelog-cli
 
-# Specific range
-changelog-cli --from v1.0.0 --to v1.1.0
-
-# Set a release title
-changelog-cli --title "v1.2.0"
-
-# Generate commit links for GitHub
+# Set a release title and add commit links
 changelog-cli --title "v1.2.0" --repo-url https://github.com/user/repo
 
-# Prepend to an existing CHANGELOG.md instead of overwriting
+# Prepend to an existing file
 changelog-cli --title "v1.2.0" --prepend
 
-# Print to stdout (useful in CI pipelines)
+# Print to stdout (CI pipelines)
 changelog-cli --stdout
 ```
 
@@ -54,35 +67,26 @@ changelog-cli --stdout
 
 | Flag | Description | Default |
 |---|---|---|
-| `-f, --from <ref>` | Start ref: tag, commit hash or branch | Latest git tag |
+| `-f, --from <ref>` | Start ref: tag, commit or branch | Latest git tag |
 | `-t, --to <ref>` | End ref | `HEAD` |
 | `-o, --output <file>` | Output file path | `CHANGELOG.md` |
-| `-T, --title <name>` | Release title shown as the section heading | Current date |
-| `-r, --repo-url <url>` | Base repository URL — turns commit hashes into links | — |
-| `--no-emoji` | Plain section headers without emoji | Emoji enabled |
-| `--prepend` | Prepend new section to an existing file | Overwrite |
-| `--stdout` | Print to stdout instead of writing a file | — |
+| `-T, --title <name>` | Section heading (e.g. `v1.2.0`) | Current date |
+| `-r, --repo-url <url>` | Base URL for commit links | — |
+| `--no-emoji` | Plain headers | Emoji enabled |
+| `--prepend` | Prepend to existing file | Overwrite |
+| `--stdout` | Print to stdout | — |
 
 ---
 
-## Commit format
+## Commit Format
 
 Follows [Conventional Commits](https://www.conventionalcommits.org/):
 
 ```
-<type>(<scope>)!: <subject>
-```
-
-Examples:
-
-```
 feat(auth): add refresh token rotation
 fix: handle null response from payment API
-docs: update environment variable table
 feat!: drop Node 16 support
 ```
-
-The `!` after the type (or scope) marks a breaking change. Those commits are always listed first under **💥 Breaking Changes**, regardless of their type.
 
 | Commit type | Section |
 |---|---|
@@ -95,11 +99,11 @@ The `!` after the type (or scope) marks a breaking change. Those commits are alw
 | `chore` / `build` / `ci` | 🔧 Chores |
 | `revert` | ↩️ Reverts |
 | `style` | 🎨 Style |
-| Anything else | 📦 Other |
+| Commits with `!` | 💥 Breaking Changes |
 
 ---
 
-## Example output
+## Example Output
 
 ```markdown
 ## v1.2.0
@@ -115,17 +119,9 @@ The `!` after the type (or scope) marks a breaking change. Those commits are alw
 - update dependencies (`1f2a3b4`)
 ```
 
-With `--repo-url`, hashes become clickable links:
-
-```markdown
-- **auth:** add refresh token rotation ([`a1b2c3d`](https://github.com/user/repo/commit/a1b2c3d))
-```
-
 ---
 
 ## Programmatic API
-
-The core logic is exported separately from the CLI, so you can call it from scripts or other tools:
 
 ```ts
 import { generateChangelog } from '@gabrielaugustonc/changelog-cli'
@@ -135,7 +131,6 @@ const markdown = generateChangelog({
   to:      'HEAD',
   title:   'v1.1.0',
   repoUrl: 'https://github.com/user/repo',
-  noEmoji: false,
 })
 
 console.log(markdown)
@@ -143,26 +138,32 @@ console.log(markdown)
 
 ---
 
-## Project structure
+## Built with AI Support
+
+This project was built with **Claude Code** by [Anthropic](https://anthropic.com) as a study object. Claude acted as:
+
+- 🏗️ **Architect** — defining the parser/renderer split and the programmatic API shape
+- ⚡ **Pair programmer** — generating the git integration, regex parser and Markdown renderer
+- 🐛 **Debugger** — diagnosing `execSync` encoding issues and commander option conflicts
+
+---
+
+## Project Structure
 
 ```
 changelog-cli/
 └── src/
     ├── cli.ts       # CLI entry point (commander)
     ├── index.ts     # programmatic API — generateChangelog()
-    ├── git.ts       # git log execution and raw output parsing
-    ├── parser.ts    # Conventional Commits regex, ParsedCommit mapping
-    ├── renderer.ts  # section grouping and Markdown rendering
+    ├── git.ts       # git log execution and output splitting
+    ├── parser.ts    # Conventional Commits regex → ParsedCommit
+    ├── renderer.ts  # section grouping and Markdown output
     └── types.ts     # shared TypeScript types
 ```
 
----
-
-## Development
-
 ```bash
+# Development
 npm install
 npm run build   # compile TypeScript → dist/
-npm run dev     # run from source with ts-node
-npm run lint    # type-check without emitting files
+npm run lint    # type-check without emitting
 ```
