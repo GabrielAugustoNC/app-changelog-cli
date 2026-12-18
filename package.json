@@ -1,0 +1,23 @@
+{
+  "name": "@gabrielaugustonc/changelog-cli",
+  "version": "1.0.0",
+  "description": "Generate a CHANGELOG.md from git commit history, grouped by type.",
+  "main": "dist/index.js",
+  "bin": {
+    "changelog-cli": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "ts-node src/cli.ts",
+    "lint": "tsc --noEmit"
+  },
+  "keywords": ["changelog", "git", "cli", "conventional-commits"],
+  "license": "MIT",
+  "dependencies": {
+    "commander": "^12.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "typescript": "^5.5.3"
+  }
+}
